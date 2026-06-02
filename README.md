@@ -60,6 +60,17 @@ vercel
 Vercel auto-detects Vite for the frontend and serves `api/*.js` as serverless
 functions — no extra config. `vercel.json` sets the function timeout to 60s.
 
+## Rate limits & results
+
+- Sends are **throttled to Resend's default 2 requests/sec** (each request is a
+  batch of up to 100 emails). 429 responses are retried with backoff, and network
+  errors / timeouts retry too. If your account has a higher limit, set
+  `RESEND_RATE_LIMIT` (e.g. `RESEND_RATE_LIMIT=10`).
+- Duplicate addresses (case-insensitive) are skipped automatically.
+- The result view breaks every recipient into **sent / failed / skipped** with the
+  reason (auth, domain not verified, invalid address, rate limited, …) and the
+  Resend message id for sent ones. Export `results.csv` (everything) or `failed.csv`.
+
 **Notes for production:**
 - The key is entered in the browser and sent to your own `/api/send` over HTTPS;
   it isn't persisted anywhere.
